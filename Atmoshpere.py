@@ -1,5 +1,5 @@
 """1976 standard atmosphere model of earth."""
-from control import series, tf
+# from control import series, tf
 from numpy import array, exp, pi, sqrt, interp
 from scipy.interpolate import RectBivariateSpline
 gas_constant = 1716.5  # ft*lb/(slug*R)
@@ -58,7 +58,6 @@ def temperature(altitude):
         t = -70  # deg F
     t = t + 459.7  # R
     return t
-
 
 def von_karman_disturbance(v, alt, b, level):
     w_20 = interp(level, [1, 3, 5], [15, 30, 45])
