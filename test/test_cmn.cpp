@@ -105,6 +105,22 @@ int main()
 
     assert_true(common.sign(0.0) == 0, "zero sign");
 
+    int persistCount = 0;
+
+    assert_true(!common.persist(true, persistCount, 3), "persist waits for threshold");
+
+    assert_true(persistCount == 1, "persist increments counter");
+
+    assert_true(!common.persist(false, persistCount, 3), "persist resets when condition is false");
+
+    assert_true(persistCount == 0, "persist reset clears counter");
+
+    assert_true(!common.persist(true, persistCount, 3), "persist restarts after reset");
+
+    assert_true(!common.persist(true, persistCount, 3), "persist waits until threshold is reached");
+
+    assert_true(common.persist(true, persistCount, 3), "persist succeeds at threshold");
+
     assert_near(common.protectedDivide(6.0, 2.0), 3.0, 1e-12, "protected divide normal denominator");
 
     assert_near(common.protectedDivide(2.0, 0.0, 0.5), 4.0, 1e-12, "protected divide zero denominator");

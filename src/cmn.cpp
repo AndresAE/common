@@ -453,6 +453,20 @@ int CMN::sign(double x)
     return 0;
 }
 
+bool CMN::persist(bool condition_b, int &counter, int threshold)
+{
+    if (condition_b)
+    {
+        counter++;
+    }
+    else
+    {
+        counter = 0;
+    }
+
+    return counter >= threshold;
+}
+
 double CMN::protectedDivide(double numerator, double denominator, double threshold)
 {
     if (!(threshold > 0.0) || !isFinite(threshold))

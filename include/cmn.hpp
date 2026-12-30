@@ -25,13 +25,13 @@ public:
     double asin(double value);
     double atan(double value);
     double atan2(double y, double x);
-    // Invalid domains return 0; overflow saturates at the largest finite double.
     double pwr(double base, double exponent);
     double exp(double exponent);
     int sign(double x);
     double protectedDivide(double numerator, double denominator, double threshold = 1e-6);
     double tustinIntegral(double input, double previousInput, double previousOutput, double dt_s);
     double interpolate(matrix xArray, matrix yArray, double x, int rowIndex = 0);
+    bool persist(bool condition_b, int &counter, int threshold = 5);
 
     matrix matrixMultiply(matrix A, matrix B);
     matrix matrixAdd(matrix A, matrix B, bool negate_b = false);
