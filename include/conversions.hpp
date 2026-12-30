@@ -8,11 +8,14 @@ namespace common
     public:
         // angle conversions
         static constexpr double _PI = 3.141592653589793;
+        static constexpr double ARC_MINUTES_PER_DEGREE = 60.0;
         static constexpr double CELSIUS_TO_KELVIN = 273.15;
         static double deg2rad(double deg);
         static double rad2deg(double rad);
         static double deg2sc(double deg);
         static double sc2deg(double sc);
+        static double arcmin2deg(double arcmin);
+        static double deg2arcmin(double deg);
 
         // speed conversions
         static double mps2fps(double mps);

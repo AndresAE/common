@@ -8,7 +8,7 @@ public:
 
     struct matrix
     {
-        static constexpr int maxDimension = 5;
+        static constexpr int maxDimension = 10;
         int rows = 0;
         int cols = 0;
         double m[maxDimension][maxDimension]{};
@@ -30,6 +30,7 @@ public:
     double exp(double exponent);
     int sign(double x);
     double protectedDivide(double numerator, double denominator, double threshold = 1e-6);
+    double tustinIntegral(double input, double previousInput, double previousOutput, double dt_s);
     double interpolate(matrix xArray, matrix yArray, double x, int rowIndex = 0);
 
     matrix matrixMultiply(matrix A, matrix B);

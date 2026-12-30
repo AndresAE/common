@@ -1,4 +1,4 @@
-#include "conversions.hpp"
+#include "../include/conversions.hpp"
 
 namespace common
 {
@@ -21,6 +21,16 @@ namespace common
     double Conversions::sc2deg(double sc)
     {
         return sc * 180; // 180
+    }
+
+    double Conversions::arcmin2deg(double arcmin)
+    {
+        return arcmin / ARC_MINUTES_PER_DEGREE;
+    }
+
+    double Conversions::deg2arcmin(double deg)
+    {
+        return deg * ARC_MINUTES_PER_DEGREE;
     }
 
     // speed

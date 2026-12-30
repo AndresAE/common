@@ -1,4 +1,4 @@
-#include "cmn.hpp"
+#include "../include/cmn.hpp"
 
 namespace
 {
@@ -466,6 +466,12 @@ double CMN::protectedDivide(double numerator, double denominator, double thresho
         denominator = denominator < 0.0 || negativeZero ? -threshold : threshold;
     }
     return numerator / denominator;
+}
+
+double CMN::tustinIntegral(double input, double previousInput,
+                           double previousOutput, double dt_s)
+{
+    return previousOutput + 0.5 * dt_s * (input + previousInput);
 }
 
 double CMN::interpolate(matrix xArray, matrix yArray, double x, int rowIndex)

@@ -1,4 +1,4 @@
-#include "earth.hpp"
+#include "../include/earth.hpp"
 
 namespace common
 {

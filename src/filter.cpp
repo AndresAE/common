@@ -1,6 +1,6 @@
-#include "filter.hpp"
+#include "../include/filter.hpp"
 
-FILTER::FILTER(int sampleRate_Hz)
+Filter::Filter(int sampleRate_Hz)
     : sampleRate_Hz(sampleRate_Hz)
 {
     dt_s = 1 / static_cast<double>(sampleRate_Hz);
@@ -8,7 +8,7 @@ FILTER::FILTER(int sampleRate_Hz)
     init();
 }
 
-void FILTER::resetHist(double IC)
+void Filter::resetHist(double IC)
 {
     for (int i = 0; i < 5; ++i)
     {
@@ -17,7 +17,7 @@ void FILTER::resetHist(double IC)
     }
 }
 
-void FILTER::init()
+void Filter::init()
 {
     const double k = 2.0 / dt_s;
 
@@ -70,7 +70,7 @@ void FILTER::init()
     }
 }
 
-double FILTER::step(double x, bool reset_b)
+double Filter::step(double x, bool reset_b)
 {
     if (reset_b)
     {
@@ -100,7 +100,7 @@ double FILTER::step(double x, bool reset_b)
     return y;
 }
 
-int FILTER::binom(int n, int k)
+int Filter::binom(int n, int k)
 {
     if (k < 0 || k > n)
         return 0;

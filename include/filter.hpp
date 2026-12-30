@@ -3,11 +3,11 @@
 
 #include "cmn.hpp"
 
-class FILTER
+class Filter
 {
 public:
     // Constructors
-    FILTER(int sampleRate_Hz);
+    Filter(int sampleRate_Hz);
 
     // Public API
     void resetHist(double IC);
