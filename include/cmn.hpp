@@ -8,7 +8,7 @@ public:
 
     struct matrix
     {
-        static constexpr int maxDimension = 15;
+        static constexpr int maxDimension = 5;
         int rows = 0;
         int cols = 0;
         double m[maxDimension][maxDimension]{};
