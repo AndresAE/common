@@ -28,6 +28,12 @@ int main()
     assert_near(earth.primeVerticalRadiusOfCurvature(90.0),
                 Earth::WGS84_r_ft / cmn.sqrt(1.0 - Earth::WGS84_e2),
                 1e-7, "prime vertical radius at pole");
+    assert_near(earth.meridionalRadiusOfCurvature(0.0),
+                Earth::WGS84_r_ft * (1.0 - Earth::WGS84_e2), 1e-9,
+                "meridional radius at equator");
+    assert_near(earth.meridionalRadiusOfCurvature(90.0),
+                Earth::WGS84_r_ft / cmn.sqrt(1.0 - Earth::WGS84_e2),
+                1e-7, "meridional radius at pole");
 
     const CMN::matrix equator = earth.lla2ecef(vector3(0.0, 0.0, 0.0));
     assert_near(equator.m[0][0], Earth::WGS84_r_ft, 1e-9,
@@ -46,6 +52,36 @@ int main()
     assert_near(northPole.m[2][0],
                 Earth::WGS84_r_ft * cmn.sqrt(1.0 - Earth::WGS84_e2), 1e-8,
                 "north pole ECEF z");
+
+    const CMN::matrix gravityAtEquator =
+        earth.accelerationDueToGravity(vector3(Earth::WGS84_r_ft, 0.0, 0.0));
+    assert_near(gravityAtEquator.m[0][0], -32.15, 0.1,
+                "gravity points toward Earth center at equator");
+    assert_near(gravityAtEquator.m[1][0], 0.0, 1e-12,
+                "equatorial gravity y component");
+    assert_near(gravityAtEquator.m[2][0], 0.0, 1e-12,
+                "equatorial gravity z component");
+
+    const CMN::matrix gravityAtEast =
+        earth.accelerationDueToGravity(vector3(0.0, Earth::WGS84_r_ft, 0.0));
+    assert_near(gravityAtEast.m[0][0], 0.0, 1e-12,
+                "eastward gravity x component");
+    assert_near(gravityAtEast.m[1][0], gravityAtEquator.m[0][0], 1e-10,
+                "eastward gravity points toward Earth center");
+    assert_near(gravityAtEast.m[2][0], 0.0, 1e-12,
+                "eastward gravity z component");
+
+    const CMN::matrix gravityAtDoubleRadius =
+        earth.accelerationDueToGravity(
+            vector3(2.0 * Earth::WGS84_r_ft, 0.0, 0.0));
+    assert_near(gravityAtDoubleRadius.m[0][0],
+                gravityAtEquator.m[0][0] / 4.0, 1e-10,
+                "gravity follows inverse-square distance");
+
+    const CMN::matrix gravityAtOrigin =
+        earth.accelerationDueToGravity(vector3(0.0, 0.0, 0.0));
+    assert_near(gravityAtOrigin.m[0][0], 0.0, 1e-12,
+                "gravity at ECEF origin is zero");
 
     const CMN::matrix original = vector3(47.6205, -122.3493, 350.0);
     const CMN::matrix roundTrip = earth.ecef2lla(earth.lla2ecef(original));

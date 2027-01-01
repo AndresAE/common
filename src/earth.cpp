@@ -1,4 +1,5 @@
 #include "../include/earth.hpp"
+#include "../include/conversions.hpp"
 
 namespace common
 {
@@ -10,16 +11,49 @@ namespace common
 
     }
 
+    CMN::matrix Earth::accelerationDueToGravity(CMN::matrix ecef)
+    {
+        CMN::matrix g_E_fps2{};
+        g_E_fps2.rows = 3;
+        g_E_fps2.cols = 1;
+
+        const double distance_ft =
+            cmn.norm(ecef.m[0][0], ecef.m[1][0], ecef.m[2][0]);
+        if (distance_ft == 0.0)
+        {
+            return g_E_fps2;
+        }
+
+        const double distance_m = Conversions::ft2m(distance_ft);
+        const double gravity_mps2 =
+            GRAVITATIONAL_CONSTANT_M3_PER_KG_S2 * EARTH_MASS_KG /
+            (distance_m * distance_m);
+        const double gravity_fps2 = Conversions::mps2fps(gravity_mps2);
+
+        for (int axis = 0; axis < 3; ++axis)
+        {
+            g_E_fps2.m[axis][0] =
+                -gravity_fps2 * ecef.m[axis][0] / distance_ft;
+        }
+        return g_E_fps2;
+    }
+
     double Earth::primeVerticalRadiusOfCurvature(double latG_d)
     {
-        CMN cmn;
         const double sinLat = cmn.sin(degToRad * latG_d);
         return WGS84_r_ft / cmn.sqrt(1.0 - WGS84_e2 * sinLat * sinLat);
     }
 
+    double Earth::meridionalRadiusOfCurvature(double latG_d)
+    {
+        const double sinLat = cmn.sin(degToRad * latG_d);
+        const double denominator = 1.0 - WGS84_e2 * sinLat * sinLat;
+        return WGS84_r_ft * (1.0 - WGS84_e2) /
+               (denominator * cmn.sqrt(denominator));
+    }
+
     CMN::matrix Earth::lla2ecef(CMN::matrix lla)
     {
-        CMN cmn;
         const double latitude = lla.m[0][0] * degToRad;
         const double longitude = lla.m[1][0] * degToRad;
         const double altitude = lla.m[2][0];
@@ -40,7 +74,6 @@ namespace common
 
     CMN::matrix Earth::ecef2lla(CMN::matrix ecef)
     {
-        CMN cmn;
         const double x = ecef.m[0][0];
         const double y = ecef.m[1][0];
         const double z = ecef.m[2][0];

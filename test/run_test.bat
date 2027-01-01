@@ -23,6 +23,7 @@ if errorlevel 1 exit /b 1
 g++ -std=c++17 ^
   -I ../include ^
   ../src/cmn.cpp ^
+  ../src/conversions.cpp ^
   ../src/earth.cpp ^
   test_earth.cpp ^
   -o test_earth.exe
