@@ -121,6 +121,48 @@ int main()
 
     assert_true(common.persist(true, persistCount, 3), "persist succeeds at threshold");
 
+    assert_near(common.proportionalControl(2.0, 10.0, 6.0), 8.0, 1e-12, "proportional control positive error");
+
+    assert_near(common.proportionalControl(2.0, 4.0, 10.0), -12.0, 1e-12, "proportional control negative error");
+
+    assert_near(common.proportionalControl(2.0, 5.0, 5.0), 0.0, 1e-12, "proportional control zero error");
+
+    double xi = 0.0;
+    assert_near(common.proportionalIntegralControl(2.0, 0.5, 10.0, 6.0,
+                                                   0.1, xi, false),
+                8.2, 1e-12, "proportional-integral control first step");
+
+    assert_near(xi, 0.2, 1e-12, "proportional-integral integral state");
+
+    assert_near(common.proportionalIntegralControl(2.0, 0.5, 10.0, 6.0,
+                                                   0.1, xi, false),
+                8.4, 1e-12, "proportional-integral control second step");
+
+    assert_near(common.proportionalIntegralControl(2.0, 0.5, 10.0, 6.0,
+                                                   0.1, xi, true),
+                8.0, 1e-12, "proportional-integral reset");
+
+    assert_near(xi, 0.0, 1e-12, "proportional-integral reset integral state");
+
+    xi = 0.0;
+    double uPrevCmd = 8.0;
+    const double antiwindupOutput =
+        common.proportionalIntegralAntiwindupControl(
+            2.0, 0.5, 0.25, 10.0, 6.0, 0.1, 5.0, uPrevCmd, xi, false);
+
+    assert_near(antiwindupOutput, 8.125, 1e-12, "proportional-integral antiwindup control");
+
+    assert_near(uPrevCmd, 8.125, 1e-12, "proportional-integral antiwindup command state");
+
+    assert_near(xi, 0.125, 1e-12, "proportional-integral antiwindup integral state");
+
+    assert_near(common.proportionalIntegralAntiwindupControl(
+                    2.0, 0.5, 0.25, 10.0, 6.0, 0.1, 5.0,
+                    uPrevCmd, xi, true),
+                8.0, 1e-12, "proportional-integral antiwindup reset");
+
+    assert_near(xi, 0.0, 1e-12, "proportional-integral antiwindup reset integral state");
+
     assert_near(common.protectedDivide(6.0, 2.0), 3.0, 1e-12, "protected divide normal denominator");
 
     assert_near(common.protectedDivide(2.0, 0.0, 0.5), 4.0, 1e-12, "protected divide zero denominator");

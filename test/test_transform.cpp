@@ -51,6 +51,59 @@ int main()
                     "Euler-quaternion round trip");
     }
 
+    const CMN::matrix knownEuler = vector3(20.0, -15.0, 40.0);
+    const CMN::matrix ned2bodyFromEuler = transform.getNed2body(
+        {}, knownEuler.m[0][0], knownEuler.m[1][0], knownEuler.m[2][0]);
+    const CMN::matrix eulerFromDcm =
+        transform.dcm2euler({}, ned2bodyFromEuler);
+    for (int i = 0; i < 3; ++i)
+    {
+        assert_near(eulerFromDcm.m[i][0], knownEuler.m[i][0], 1e-12,
+                    "NED-to-body DCM to Euler round trip");
+    }
+
+    const CMN::matrix zeroEulerRate =
+        transform.bodyRate2eulerRate(
+            {}, zeroEuler, vector3(10.0, 20.0, 30.0));
+    assert_near(zeroEulerRate.m[0][0], 10.0, 1e-12, "body-to-Euler roll rate at zero attitude");
+    assert_near(zeroEulerRate.m[1][0], 20.0, 1e-12, "body-to-Euler pitch rate at zero attitude");
+    assert_near(zeroEulerRate.m[2][0], 30.0, 1e-12, "body-to-Euler yaw rate at zero attitude");
+
+    const CMN::matrix pitchedEuler = vector3(0.0, 45.0, 0.0);
+    const CMN::matrix pitchedEulerRate =
+        transform.bodyRate2eulerRate(
+            {}, pitchedEuler, vector3(10.0, 20.0, 30.0));
+    assert_near(pitchedEulerRate.m[0][0], 10.0 + 30.0, 1e-12, "body-to-Euler roll rate at pitch");
+    assert_near(pitchedEulerRate.m[1][0], 20.0, 1e-12, "body-to-Euler pitch rate at pitch");
+    assert_near(pitchedEulerRate.m[2][0], 30.0 * 1.4142135623730951, 1e-12, "body-to-Euler yaw rate at pitch");
+
+    const CMN::matrix bodyVelocity =
+        vector3(1.5, 1.0, 0.8660254037844386);
+    const CMN::matrix alphaBetaVtrue =
+        transform.bodyVelocity2alphaBetaVtrue({}, bodyVelocity);
+    const CMN::matrix recoveredBodyVelocity =
+        transform.alphaBetaVtrue2bodyVelocity({}, alphaBetaVtrue);
+    assert_near(alphaBetaVtrue.m[0][0], 30.0, 1e-12, "body velocity to angle of attack");
+
+    assert_near(alphaBetaVtrue.m[1][0], 30.0, 1e-12, "body velocity to sideslip angle");
+
+    assert_near(alphaBetaVtrue.m[2][0], 2.0, 1e-12, "body velocity to true airspeed");
+
+    for (int i = 0; i < 3; ++i)
+    {
+        assert_near(recoveredBodyVelocity.m[i][0], bodyVelocity.m[i][0],
+                    1e-12, "body velocity and aerodynamic parameter round trip");
+    }
+
+    const CMN::matrix zeroAirspeed = vector3(0.0, 0.0, 0.0);
+    const CMN::matrix zeroAeroParameters =
+        transform.bodyVelocity2alphaBetaVtrue({}, zeroAirspeed);
+    assert_near(zeroAeroParameters.m[0][0], 0.0, 1e-12, "zero-speed angle of attack");
+
+    assert_near(zeroAeroParameters.m[1][0], 0.0, 1e-12, "zero-speed sideslip angle");
+
+    assert_near(zeroAeroParameters.m[2][0], 0.0, 1e-12, "zero true airspeed");
+
     const CMN::matrix ned2body = transform.getNed2body({}, 0.0, 0.0, 90.0);
     assert_near(ned2body.m[0][0], 0.0, 1e-12, "NED-to-body yaw matrix");
     assert_near(ned2body.m[0][1], 1.0, 1e-12, "NED-to-body yaw matrix");

@@ -8,6 +8,7 @@ namespace common
     {
     public:
         static constexpr double GRAVITY_fps2 = 32.174;
+        static constexpr double WE_rps = 0.000072921159;
         static constexpr double WGS84_r_ft = 20925646.33;
         static constexpr double WGS84_e = 0.08181919078;
         static constexpr double WGS84_e2 = WGS84_e * WGS84_e;

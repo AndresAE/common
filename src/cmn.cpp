@@ -482,6 +482,43 @@ double CMN::protectedDivide(double numerator, double denominator, double thresho
     return numerator / denominator;
 }
 
+double CMN::proportionalControl(double k_p, double cvc, double cv)
+{
+    return k_p * (cvc - cv);
+}
+
+double CMN::proportionalIntegralControl(double k_p, double k_i, double cvc, double cv, double dt_s, double &xi, bool reset_b)
+{
+    _error = cvc - cv;
+
+    if (reset_b)
+    {
+        xi = 0.0;
+    }
+    else
+    {
+        xi += _error * k_i * dt_s;
+    }
+    return k_p * _error + xi;
+}
+
+double CMN::proportionalIntegralAntiwindupControl(double k_p, double k_i, double k_aw, double cvc, double cv, double dt_s, double uPrevRealized, double &uPrevCmd, double &xi, bool reset_b)
+{
+    _error = cvc - cv;
+    _error_aw = uPrevRealized - uPrevCmd;
+
+    if (reset_b)
+    {
+        xi = 0.0;
+    }
+    else
+    {
+        xi += (_error * k_i + _error_aw * k_aw) * dt_s;
+    }
+    uPrevCmd = k_p * _error + xi;
+    return uPrevCmd;
+}
+
 double CMN::tustinIntegral(double input, double previousInput,
                            double previousOutput, double dt_s)
 {

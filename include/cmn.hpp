@@ -29,6 +29,9 @@ public:
     double exp(double exponent);
     int sign(double x);
     double protectedDivide(double numerator, double denominator, double threshold = 1e-6);
+    double proportionalControl(double k_p, double cvc, double cv);
+    double proportionalIntegralControl(double k_p, double k_i, double cvc, double cv, double dt_s, double &xi, bool reset_b);
+    double proportionalIntegralAntiwindupControl(double k_p, double k_i, double k_aw, double cvc, double cv, double dt_s, double uPrevRealized, double &uPrevCmd, double &xi, bool reset_b);
     double tustinIntegral(double input, double previousInput, double previousOutput, double dt_s);
     double interpolate(matrix xArray, matrix yArray, double x, int rowIndex = 0);
     bool persist(bool condition_b, int &counter, int threshold = 5);
@@ -38,5 +41,8 @@ public:
     matrix matrixTranspose(matrix A);
     matrix matrixInverse(matrix A);
     matrix crossProductMatrix(matrix A, matrix B);
+
+    double _error = 0.0;
+    double _error_aw = 0.0;
 };
 #endif // CMN_HPP

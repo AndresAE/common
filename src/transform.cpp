@@ -6,6 +6,7 @@ namespace common
   {
     constexpr double pi = 3.14159265358979323846;
     constexpr double degToRad = pi / 180.0;
+    constexpr double radToDeg = 180.0 / pi;
 
     CMN::matrix matrix3x3()
     {
@@ -47,7 +48,6 @@ namespace common
 
   CMN::matrix Transform::euler2quat(CMN::matrix quat, CMN::matrix euler)
   {
-    CMN cmn;
     const double roll = euler.m[0][0] * 0.5;
     const double pitch = euler.m[1][0] * 0.5;
     const double yaw = euler.m[2][0] * 0.5;
@@ -70,7 +70,6 @@ namespace common
 
   CMN::matrix Transform::quat2euler(CMN::matrix euler, CMN::matrix quat)
   {
-    CMN cmn;
     const double w = quat.m[0][0];
     const double x = quat.m[1][0];
     const double y = quat.m[2][0];
@@ -88,9 +87,85 @@ namespace common
     return euler;
   }
 
+  CMN::matrix Transform::dcm2euler(CMN::matrix euler, CMN::matrix ned2body)
+  {
+    const double sinPitch = cmn.clamp(-ned2body.m[0][2], -1.0, 1.0);
+
+    euler = {};
+    euler.rows = 3;
+    euler.cols = 1;
+    euler.m[0][0] = cmn.atan2(ned2body.m[1][2], ned2body.m[2][2]) * radToDeg;
+    euler.m[1][0] = cmn.asin(sinPitch) * radToDeg;
+    euler.m[2][0] = cmn.atan2(ned2body.m[0][1], ned2body.m[0][0]) * radToDeg;
+    return euler;
+  }
+
+  CMN::matrix Transform::bodyRate2eulerRate(CMN::matrix eulerRate,
+                                            CMN::matrix euler,
+                                            CMN::matrix bodyRate)
+  {
+    const double roll = euler.m[0][0] * degToRad;
+    const double pitch = euler.m[1][0] * degToRad;
+    const double sinRoll = cmn.sin(roll);
+    const double cosRoll = cmn.cos(roll);
+    const double cosPitch = cmn.cos(pitch);
+    const double tanPitch = cmn.tan(pitch);
+    const double secPitch = cosPitch == 0.0 ? 0.0 : 1.0 / cosPitch;
+
+    const double p_dps = bodyRate.m[0][0];
+    const double q_dps = bodyRate.m[1][0];
+    const double r_dps = bodyRate.m[2][0];
+
+    eulerRate = {};
+    eulerRate.rows = 3;
+    eulerRate.cols = 1;
+    eulerRate.m[0][0] =
+        p_dps + sinRoll * tanPitch * q_dps + cosRoll * tanPitch * r_dps;
+    eulerRate.m[1][0] =
+        cosRoll * q_dps - sinRoll * r_dps;
+    eulerRate.m[2][0] =
+        sinRoll * secPitch * q_dps + cosRoll * secPitch * r_dps;
+    return eulerRate;
+  }
+
+  CMN::matrix Transform::bodyVelocity2alphaBetaVtrue(
+      CMN::matrix alphaBetaVtrue, CMN::matrix vBE_B)
+  {
+    const double u = vBE_B.m[0][0];
+    const double v = vBE_B.m[1][0];
+    const double w = vBE_B.m[2][0];
+
+    alphaBetaVtrue = {};
+    alphaBetaVtrue.rows = 3;
+    alphaBetaVtrue.cols = 1;
+    alphaBetaVtrue.m[2][0] = cmn.norm(u, v, w);
+    alphaBetaVtrue.m[0][0] = cmn.atan2(w, u) * radToDeg;
+    alphaBetaVtrue.m[1][0] = cmn.asin(v / alphaBetaVtrue.m[2][0]) * radToDeg;
+    return alphaBetaVtrue;
+  }
+
+  CMN::matrix Transform::alphaBetaVtrue2bodyVelocity(
+      CMN::matrix vBE_B, CMN::matrix alphaBetaVtrue)
+  {
+    const double alpha = alphaBetaVtrue.m[0][0] * degToRad;
+    const double beta = alphaBetaVtrue.m[1][0] * degToRad;
+    const double trueAirspeed = alphaBetaVtrue.m[2][0];
+    const double cosAlpha = cmn.cos(alpha);
+    const double sinAlpha = cmn.sin(alpha);
+    const double cosBeta = cmn.cos(beta);
+    const double sinBeta = cmn.sin(beta);
+
+    vBE_B = {};
+    vBE_B.rows = 3;
+    vBE_B.cols = 1;
+    vBE_B.m[0][0] = trueAirspeed * cosAlpha * cosBeta;
+    vBE_B.m[1][0] = trueAirspeed * sinBeta;
+    vBE_B.m[2][0] = trueAirspeed * sinAlpha * cosBeta;
+    return vBE_B;
+  }
+
   CMN::matrix Transform::getNed2body(CMN::matrix ned2body, double roll_d, double pitch_d, double yaw_d)
   {
-    CMN cmn;
     const double roll = roll_d * degToRad;
     const double pitch = pitch_d * degToRad;
     const double yaw = yaw_d * degToRad;
@@ -121,7 +196,6 @@ namespace common
 
   CMN::matrix Transform::getNed2ecef(CMN::matrix ned2ecef, double latG_d, double lon_d)
   {
-    CMN cmn;
     const double latitude = latG_d * degToRad;
     const double longitude = lon_d * degToRad;
     const double sinLat = cmn.sin(latitude);
