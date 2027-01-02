@@ -1,5 +1,7 @@
 #pragma once
+
 #include "cmn.hpp"
+#include "../include/conversions.hpp"
 
 namespace common
 {
