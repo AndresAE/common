@@ -703,7 +703,96 @@ CMN::matrix CMN::matrixInverse(matrix A)
     return inverse;
 }
 
-CMN::matrix CMN::crossProductMatrix(matrix A, matrix B)
+double CMN::matrixDotProduct(matrix A, matrix B)
+{
+    if (!validDimensions(A) || !validDimensions(B) ||
+        A.rows != B.rows || A.cols != B.cols ||
+        !((A.rows == 1 && A.cols > 0) || (A.cols == 1 && A.rows > 0)))
+    {
+        return 0.0;
+    }
+
+    double result = 0.0;
+    const int count = A.rows == 1 ? A.cols : A.rows;
+    for (int index = 0; index < count; ++index)
+    {
+        const double a = A.rows == 1 ? A.m[0][index] : A.m[index][0];
+        const double b = B.rows == 1 ? B.m[0][index] : B.m[index][0];
+        result += a * b;
+    }
+    return result;
+}
+
+CMN::matrix CMN::matrixSymmetricSkew(matrix A)
+{
+    if (!validDimensions(A) || A.rows != 3 || A.cols != 1)
+    {
+        return makeMatrix(0, 0);
+    }
+
+    matrix result = makeMatrix(3, 3);
+    result.m[0][1] = -A.m[2][0];
+    result.m[0][2] = A.m[1][0];
+    result.m[1][0] = A.m[2][0];
+    result.m[1][2] = -A.m[0][0];
+    result.m[2][0] = -A.m[1][0];
+    result.m[2][1] = A.m[0][0];
+    return result;
+}
+
+CMN::matrix CMN::matrixUnitVector(matrix A)
+{
+    if (!validDimensions(A) ||
+        !((A.rows == 1 && A.cols > 0) || (A.cols == 1 && A.rows > 0)))
+    {
+        return makeMatrix(0, 0);
+    }
+
+    const int count = A.rows == 1 ? A.cols : A.rows;
+    double scale = 0.0;
+    for (int index = 0; index < count; ++index)
+    {
+        const double value = A.rows == 1 ? A.m[0][index] : A.m[index][0];
+        if (!isFinite(value))
+        {
+            return makeMatrix(0, 0);
+        }
+        const double magnitude = absolute(value);
+        if (magnitude > scale)
+        {
+            scale = magnitude;
+        }
+    }
+    if (scale == 0.0)
+    {
+        return makeMatrix(0, 0);
+    }
+
+    double squaredNorm = 0.0;
+    for (int index = 0; index < count; ++index)
+    {
+        const double value = A.rows == 1 ? A.m[0][index] : A.m[index][0];
+        const double scaledValue = value / scale;
+        squaredNorm += scaledValue * scaledValue;
+    }
+    const double scaledNorm = sqrt(squaredNorm);
+
+    matrix result = A;
+    for (int index = 0; index < count; ++index)
+    {
+        if (A.rows == 1)
+        {
+            result.m[0][index] = (A.m[0][index] / scale) / scaledNorm;
+        }
+        else
+        {
+            result.m[index][0] = (A.m[index][0] / scale) / scaledNorm;
+        }
+    }
+    return result;
+}
+
+CMN::matrix CMN::matrixCrossProduct(matrix A, matrix B)
 {
     if (!validDimensions(A) || !validDimensions(B) ||
         A.rows != 3 || B.rows != 3 || A.cols != 1 || B.cols != 1)

@@ -40,7 +40,10 @@ public:
     matrix matrixAdd(matrix A, matrix B, bool negate_b = false);
     matrix matrixTranspose(matrix A);
     matrix matrixInverse(matrix A);
-    matrix crossProductMatrix(matrix A, matrix B);
+    double matrixDotProduct(matrix A, matrix B);
+    matrix matrixSymmetricSkew(matrix A);
+    matrix matrixUnitVector(matrix A);
+    matrix matrixCrossProduct(matrix A, matrix B);
 
     double _error = 0.0;
     double _error_aw = 0.0;

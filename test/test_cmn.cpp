@@ -30,6 +30,17 @@ namespace
         return value;
     }
 
+    Matrix rowVector3(double x, double y, double z)
+    {
+        Matrix value{};
+        value.rows = 1;
+        value.cols = 3;
+        value.m[0][0] = x;
+        value.m[0][1] = y;
+        value.m[0][2] = z;
+        return value;
+    }
+
 }
 
 int main()
@@ -227,10 +238,68 @@ int main()
     const Matrix singular = common.matrixInverse(matrix2x2(1.0, 2.0, 2.0, 4.0));
     assert_true(singular.rows == 0 && singular.cols == 0, "singular inverse returns empty matrix");
 
-    const Matrix cross = common.crossProductMatrix(vector3(1.0, 0.0, 0.0), vector3(0.0, 1.0, 0.0));
+    const Matrix vectorA = vector3(1.0, 2.0, 3.0);
+    const Matrix vectorB = vector3(4.0, 5.0, 6.0);
+    assert_near(common.matrixDotProduct(vectorA, vectorB), 32.0, 1e-12,
+                "matrix dot product");
+    assert_near(common.matrixDotProduct(rowVector3(1.0, 2.0, 3.0),
+                                        rowVector3(4.0, 5.0, 6.0)),
+                32.0, 1e-12, "matrix dot product accepts row vectors");
+    assert_near(common.matrixDotProduct(vectorA, matrix2x2(1.0, 2.0, 3.0, 4.0)),
+                0.0, 1e-12, "matrix dot product rejects mismatched dimensions");
+
+    const Matrix skew = common.matrixSymmetricSkew(vectorA);
+    assert_true(skew.rows == 3 && skew.cols == 3,
+                "skew-symmetric matrix dimensions");
+    assert_near(skew.m[0][1], -3.0, 1e-12, "skew-symmetric matrix");
+    assert_near(skew.m[0][2], 2.0, 1e-12, "skew-symmetric matrix");
+    assert_near(skew.m[1][0], 3.0, 1e-12, "skew-symmetric matrix");
+    assert_near(skew.m[1][2], -1.0, 1e-12, "skew-symmetric matrix");
+    assert_near(skew.m[2][0], -2.0, 1e-12, "skew-symmetric matrix");
+    assert_near(skew.m[2][1], 1.0, 1e-12, "skew-symmetric matrix");
+    const Matrix skewTranspose = common.matrixTranspose(skew);
+    for (int row = 0; row < 3; ++row)
+    {
+        for (int column = 0; column < 3; ++column)
+        {
+            assert_near(skewTranspose.m[row][column],
+                        -skew.m[row][column], 1e-12,
+                        "skew-symmetric transpose is its negative");
+        }
+    }
+
+    const Matrix cross = common.matrixCrossProduct(vector3(1.0, 0.0, 0.0), vector3(0.0, 1.0, 0.0));
     assert_near(cross.m[0][0], 0.0, 1e-12, "cross product x");
     assert_near(cross.m[1][0], 0.0, 1e-12, "cross product y");
     assert_near(cross.m[2][0], 1.0, 1e-12, "cross product z");
+    const Matrix crossViaSkew =
+        common.matrixMultiply(common.matrixSymmetricSkew(vectorA), vectorB);
+    const Matrix directCross = common.matrixCrossProduct(vectorA, vectorB);
+    for (int row = 0; row < 3; ++row)
+    {
+        assert_near(crossViaSkew.m[row][0], directCross.m[row][0],
+                    1e-12, "cross product equals skew matrix product");
+    }
+    const Matrix invalidCross =
+        common.matrixCrossProduct(vectorA, matrix2x2(1.0, 2.0, 3.0, 4.0));
+    assert_true(invalidCross.rows == 0 && invalidCross.cols == 0,
+                "matrix cross product rejects non-vector input");
+
+    const Matrix unitVector = common.matrixUnitVector(vector3(3.0, 4.0, 0.0));
+    assert_true(unitVector.rows == 3 && unitVector.cols == 1,
+                "unit vector preserves column-vector dimensions");
+    assert_near(unitVector.m[0][0], 0.6, 1e-12, "unit vector x");
+    assert_near(unitVector.m[1][0], 0.8, 1e-12, "unit vector y");
+    assert_near(unitVector.m[2][0], 0.0, 1e-12, "unit vector z");
+    assert_near(common.matrixDotProduct(unitVector, unitVector), 1.0,
+                1e-12, "unit vector has unit magnitude");
+    const Matrix rowUnitVector =
+        common.matrixUnitVector(rowVector3(0.0, -5.0, 0.0));
+    assert_near(rowUnitVector.m[0][1], -1.0, 1e-12,
+                "unit vector preserves row-vector orientation");
+    const Matrix zeroUnitVector = common.matrixUnitVector(vector3(0.0, 0.0, 0.0));
+    assert_true(zeroUnitVector.rows == 0 && zeroUnitVector.cols == 0,
+                "zero vector has no unit vector");
 
     assert_near(common.interpolate(xValues, yValues, 0.0, 0), 1.0, 1e-12, "interpolation first endpoint");
 
